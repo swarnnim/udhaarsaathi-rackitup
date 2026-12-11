@@ -57,7 +57,7 @@ h4 { margin: 14px 0 8px; font-size: 15px; }
 .btn-primary { background: var(--green); color: #fff; }
 .btn-primary:hover { background: var(--green-dark); }
 .btn-ghost { border-color: transparent; }
-.topbar .btn-ghost { color: #fff; border-color: rgba(255,255,255,.5); }
+.topbar .btn-ghost { color: #fff; border-color: rgba(255,255,255,.5); background: transparent; }
 .topbar .btn-ghost:hover { background: rgba(255,255,255,.15); }
 .btn-small { padding: 6px 12px; font-size: 13.5px; }
 .btn-danger { border-color: var(--red); color: var(--red); }
