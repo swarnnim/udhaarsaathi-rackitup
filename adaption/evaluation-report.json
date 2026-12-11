@@ -1,0 +1,441 @@
+{
+  "dataset": "kirana_hinglish_ledger.json",
+  "evaluatedAt": "2026-12-11T13:08:26.665Z",
+  "rowsEvaluated": 1000,
+  "rowsSkipped": 0,
+  "accuracy": {
+    "customer": "99.4%",
+    "amount": "99.2%",
+    "type": "97.8%",
+    "itemsOverlap50": "77.3%",
+    "dayOffset": "99.4%",
+    "coreFieldsAllCorrect": "97.0%"
+  },
+  "sampleFailures": [
+    {
+      "prompt": "Ramesh regular hai, usne Rs 450 diye the jo ghalti se double charge ho gaye, usne kaha khate mein jama kar do.",
+      "truth": {
+        "customer": "Ramesh",
+        "amount": 450,
+        "type": "payment",
+        "items": "Ghalti se double charge",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Jo",
+        "amount": 450,
+        "type": "payment",
+        "items": "ramesh kaha",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Kal Sanjay ne 4000 ka order liya, sirf 1000 rupay diye hain.",
+      "truth": {
+        "customer": "Sanjay",
+        "amount": 1000,
+        "type": "payment",
+        "items": "order ka hissa",
+        "day_offset": -1
+      },
+      "got": {
+        "customer": "Sanjay",
+        "amount": 4000,
+        "type": "payment",
+        "items": "order",
+        "dayOffset": -1
+      }
+    },
+    {
+      "prompt": "Vijay ne 2 din pehle Rs 850 diye the, abhi aakar bola ki paisa wapas chahiye cash mein, counter se gin ke de diye.",
+      "truth": {
+        "customer": "Vijay",
+        "amount": 850,
+        "type": "udhaar",
+        "items": "",
+        "day_offset": -2
+      },
+      "got": {
+        "customer": "Vijay",
+        "amount": 850,
+        "type": "payment",
+        "items": "de",
+        "dayOffset": -2
+      }
+    },
+    {
+      "prompt": "Anita ke account mein 850 ka credit daal do, aaj usne dal aur chini kharidi.",
+      "truth": {
+        "customer": "Anita",
+        "amount": 850,
+        "type": "payment",
+        "items": "dal aur chini",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Anita",
+        "amount": 850,
+        "type": "udhaar",
+        "items": "dal chini",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Aaj Geeta ne 1350 ka grocery liya, 300 rupay advance diye.",
+      "truth": {
+        "customer": "Geeta",
+        "amount": 1050,
+        "type": "udhaar",
+        "items": "grocery",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Geeta",
+        "amount": 1350,
+        "type": "payment",
+        "items": "advance",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Kal sham ko Anjali ne 600 rupay vasool kiye, purane udhaar se.",
+      "truth": {
+        "customer": "Anjali",
+        "amount": 600,
+        "type": "payment",
+        "items": "",
+        "day_offset": -1
+      },
+      "got": {
+        "customer": "Purane",
+        "amount": 600,
+        "type": "payment",
+        "items": "anjali",
+        "dayOffset": -1
+      }
+    },
+    {
+      "prompt": "Neha ne parso 600 rs ka payment kiya, baaki 200 abhi baki hai.",
+      "truth": {
+        "customer": "Neha",
+        "amount": 200,
+        "type": "udhaar",
+        "items": "",
+        "day_offset": -2
+      },
+      "got": {
+        "customer": "Neha",
+        "amount": 200,
+        "type": "payment",
+        "items": "",
+        "dayOffset": -2
+      }
+    },
+    {
+      "prompt": "Parso Karan ne 3600 ka grocery liya, sirf 1200 diye hain.",
+      "truth": {
+        "customer": "Karan",
+        "amount": 2400,
+        "type": "udhaar",
+        "items": "grocery",
+        "day_offset": -2
+      },
+      "got": {
+        "customer": "Karan",
+        "amount": 3600,
+        "type": "payment",
+        "items": "",
+        "dayOffset": -2
+      }
+    },
+    {
+      "prompt": "Kal Rohit ne 3800 ka atta liya, sirf 1000 rupay diye hain.",
+      "truth": {
+        "customer": "Rohit",
+        "amount": 2800,
+        "type": "udhaar",
+        "items": "atta",
+        "day_offset": -1
+      },
+      "got": {
+        "customer": "Rohit",
+        "amount": 3800,
+        "type": "payment",
+        "items": "atta",
+        "dayOffset": -1
+      }
+    },
+    {
+      "prompt": "Parso Deepak ko 1100 Rs ka saman becha udhar pe, abhi tak payment nahi aaya",
+      "truth": {
+        "customer": "Deepak",
+        "amount": 1100,
+        "type": "udhaar",
+        "items": "saman",
+        "day_offset": -2
+      },
+      "got": {
+        "customer": "Deepak",
+        "amount": 1100,
+        "type": "payment",
+        "items": "saman becha tak nahi aaya",
+        "dayOffset": -2
+      }
+    },
+    {
+      "prompt": "Zarina Begum ko 1200 ka udhaar 2 din pehle, 2 litre doodh aur biscuit pack.",
+      "truth": {
+        "customer": "Zarina Begum",
+        "amount": 1200,
+        "type": "udhaar",
+        "items": "2 litre doodh aur biscuit pack",
+        "day_offset": -2
+      },
+      "got": {
+        "customer": "Zarina",
+        "amount": 1200,
+        "type": "udhaar",
+        "items": "begum 2 litre doodh biscuit pack",
+        "dayOffset": -2
+      }
+    },
+    {
+      "prompt": "Mishra ji monthly doodh bill ₹2,100 received aaj",
+      "truth": {
+        "customer": "Mishra",
+        "amount": 2100,
+        "type": "payment",
+        "items": "monthly doodh bill",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Mishra",
+        "amount": 2100,
+        "type": "udhaar",
+        "items": "monthly doodh received",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Sunita Devi ne 300 rupaye wapas kiye kal.",
+      "truth": {
+        "customer": "Sunita Devi",
+        "amount": 300,
+        "type": "payment",
+        "items": "",
+        "day_offset": -1
+      },
+      "got": {
+        "customer": "Sunita",
+        "amount": 300,
+        "type": "udhaar",
+        "items": "devi",
+        "dayOffset": -1
+      }
+    },
+    {
+      "prompt": "Kale Khan ne 500 rupaye wapas kiye aaj shaam ko.",
+      "truth": {
+        "customer": "Kale Khan",
+        "amount": 500,
+        "type": "payment",
+        "items": "",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Kale",
+        "amount": 500,
+        "type": "udhaar",
+        "items": "khan",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Mohan ko 500Rs cash de diye aaj subah",
+      "truth": {
+        "customer": "Mohan",
+        "amount": 500,
+        "type": "udhaar",
+        "items": "",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Mohan",
+        "amount": 500,
+        "type": "payment",
+        "items": "de",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Aaj Meera ne 500 ka tel liya, payment next month hogi.",
+      "truth": {
+        "customer": "Meera",
+        "amount": 500,
+        "type": "udhaar",
+        "items": "tel",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Meera",
+        "amount": 500,
+        "type": "payment",
+        "items": "tel next month hogi",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Ramesh ne aaj 150 rupaye purana udhaar wapas kiye",
+      "truth": {
+        "customer": "Ramesh",
+        "amount": 150,
+        "type": "payment",
+        "items": "purana udhaar wapas",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Ramesh",
+        "amount": 150,
+        "type": "udhaar",
+        "items": "",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Sonu mobile repair advance ₹1,200 received",
+      "truth": {
+        "customer": "Sonu",
+        "amount": 1200,
+        "type": "payment",
+        "items": "mobile repair advance",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Sonu",
+        "amount": 1200,
+        "type": "udhaar",
+        "items": "mobile repair advance received",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Geeta ne parso 800Rs ka saman kharida, payment next week degi.",
+      "truth": {
+        "customer": "Geeta",
+        "amount": 800,
+        "type": "udhaar",
+        "items": "saman",
+        "day_offset": -2
+      },
+      "got": {
+        "customer": "Geeta",
+        "amount": 800,
+        "type": "payment",
+        "items": "saman next week degi",
+        "dayOffset": -2
+      }
+    },
+    {
+      "prompt": "Rajesh 500 rupay pay kiye",
+      "truth": {
+        "customer": "Rajesh",
+        "amount": 500,
+        "type": "payment",
+        "items": "",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Rajesh",
+        "amount": 500,
+        "type": "udhaar",
+        "items": "pay",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Kal raat ko Mohan bhai ne 3400 Rs clear kiye, bahut badi rakam thi.",
+      "truth": {
+        "customer": "Mohan",
+        "amount": 3400,
+        "type": "payment",
+        "items": "",
+        "day_offset": -1
+      },
+      "got": {
+        "customer": "Mohan",
+        "amount": 3400,
+        "type": "udhaar",
+        "items": "bahut badi rakam",
+        "dayOffset": -1
+      }
+    },
+    {
+      "prompt": "Mohan Lal ne parso 340 jama kiye, 1 kg tel aur 500g chini.",
+      "truth": {
+        "customer": "Mohan Lal",
+        "amount": 340,
+        "type": "payment",
+        "items": "1 kg tel aur 500g chini",
+        "day_offset": -2
+      },
+      "got": {
+        "customer": "Mohan",
+        "amount": 340,
+        "type": "payment",
+        "items": "lal 1 kg tel 500g chini",
+        "dayOffset": -2
+      }
+    },
+    {
+      "prompt": "Parso Rahul ne 675 Rs ka saman liya, abhi tak payment nahi kiya, bas udhaar likh lo.",
+      "truth": {
+        "customer": "Rahul",
+        "amount": 675,
+        "type": "udhaar",
+        "items": "saman",
+        "day_offset": -2
+      },
+      "got": {
+        "customer": "Rahul",
+        "amount": 675,
+        "type": "payment",
+        "items": "saman tak nahi bas",
+        "dayOffset": -2
+      }
+    },
+    {
+      "prompt": "Aaj subah Vikram ne 850 ka saman kharida udhaar pe, dal aur chini maine diya.",
+      "truth": {
+        "customer": "Vikram",
+        "amount": 850,
+        "type": "udhaar",
+        "items": "dal aur chini",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Vikram",
+        "amount": 850,
+        "type": "payment",
+        "items": "saman dal chini maine",
+        "dayOffset": 0
+      }
+    },
+    {
+      "prompt": "Anita didi ne 3200 rupay ka saaman udhaar pe liya hai aaj: 2 dabbe biscuits, 5L doodh, aur 1kg chini.",
+      "truth": {
+        "customer": "Anita",
+        "amount": 3200,
+        "type": "udhaar",
+        "items": "2 dabbe biscuits, 5L doodh, aur 1kg chini",
+        "day_offset": 0
+      },
+      "got": {
+        "customer": "Anita",
+        "amount": 2,
+        "type": "udhaar",
+        "items": "saaman dabbe biscuits 5l doodh 1kg chini",
+        "dayOffset": 0
+      }
+    }
+  ]
+}

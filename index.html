@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UdhaarSaathi — Kirana Udhaar Ledger Helper</title>
+<meta name="description" content="UdhaarSaathi turns WhatsApp-style Hinglish lines into a clean kirana credit ledger: customer balances, aging, and polite payment reminders. Built for Rack It Up 2026.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23146B4A'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%23FFF3D6' font-family='Arial' font-weight='bold'>₹</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">₹</div>
+    <div>
+      <h1>UdhaarSaathi</h1>
+      <p class="tagline">Kirana udhaar, bina bahi-khata jhanjhat</p>
+    </div>
+  </div>
+  <button id="settingsBtn" class="btn btn-ghost" type="button">⚙ Dukaan settings</button>
+</header>
+
+<main class="wrap">
+  <div id="demoBanner" class="demo-banner" hidden>
+    <span>🧪 <strong>Demo data</strong> chal raha hai — ye asli grahak nahi hain.</span>
+    <button id="clearDemoBtn" class="btn btn-small" type="button">Demo hatao, fresh shuru karo</button>
+  </div>
+
+  <!-- Quick add -->
+  <section class="card quick-add" aria-labelledby="quickAddTitle">
+    <h2 id="quickAddTitle">✍️ Entry likho, jaise WhatsApp par likhte ho</h2>
+    <p class="hint">Ek line mein grahak, rakam aur samaan likho. UdhaarSaathi khud samajh lega — aap bas check karke save karo.</p>
+    <div class="quick-row">
+      <input id="quickInput" type="text" autocomplete="off"
+        placeholder='e.g. "Ramesh ko 500 ka udhaar, chawal 2kg"  ya  "Sita ne 200 diye"'>
+      <button id="parseBtn" class="btn btn-primary" type="button">Samjho →</button>
+    </div>
+    <div class="chips" aria-label="Examples">
+      <button class="chip" type="button" data-example="Ramesh ko 500 ka udhaar, chawal 2kg">Ramesh ko 500 ka udhaar, chawal 2kg</button>
+      <button class="chip" type="button" data-example="Sita ne 200 diye">Sita ne 200 diye</button>
+      <button class="chip" type="button" data-example="Amit kal 350 ka atta le gaya">Amit kal 350 ka atta le gaya</button>
+      <button class="chip" type="button" data-example="Priya ne baki ke 150 jama kiye">Priya ne baki ke 150 jama kiye</button>
+    </div>
+
+    <div id="parsePreview" class="parse-preview" hidden>
+      <h3>Samajh gaya — check karo, phir save karo</h3>
+      <p id="parseWarning" class="warning" hidden></p>
+      <div class="form-grid">
+        <label>Grahak (customer)
+          <input id="fCustomer" type="text" list="customerList" placeholder="Naam">
+          <datalist id="customerList"></datalist>
+        </label>
+        <label>Rakam ₹ (amount)
+          <input id="fAmount" type="number" min="1" step="1" placeholder="500">
+        </label>
+        <label>Tarikh (date)
+          <input id="fDate" type="date">
+        </label>
+        <label class="span-2">Samaan / note (items)
+          <input id="fItems" type="text" placeholder="chawal 2kg">
+        </label>
+        <div class="type-toggle" role="group" aria-label="Entry type">
+          <button id="typeUdhaar" class="toggle active-udhaar" type="button">📒 Udhaar diya</button>
+          <button id="typePayment" class="toggle" type="button">💵 Payment mila</button>
+        </div>
+      </div>
+      <div class="preview-actions">
+        <button id="saveEntryBtn" class="btn btn-primary" type="button">Ledger mein jodo ✓</button>
+        <button id="cancelParseBtn" class="btn btn-ghost" type="button">Radd karo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats" aria-label="Summary">
+    <div class="stat card"><span class="stat-label">Aaj ka udhaar</span><span class="stat-value" id="statTodayUdhaar">₹0</span></div>
+    <div class="stat card"><span class="stat-label">Aaj ki vasuli</span><span class="stat-value good" id="statTodayPaid">₹0</span></div>
+    <div class="stat card"><span class="stat-label">Kul baki (outstanding)</span><span class="stat-value" id="statTotal">₹0</span></div>
+    <div class="stat card"><span class="stat-label">30+ din purana baki</span><span class="stat-value bad" id="statOld">₹0</span></div>
+  </section>
+
+  <!-- Vasuli priority -->
+  <section class="card" id="vasuliCard" aria-labelledby="vasuliTitle" hidden>
+    <h2 id="vasuliTitle">🔔 Aaj vasuli ke liye pehle inhe yaad dilao</h2>
+    <p class="hint">Sabse purane aur bade baki pehle — naam par tap karo, reminder taiyaar milega.</p>
+    <ul id="vasuliList" class="customer-list"></ul>
+  </section>
+
+  <div class="columns">
+    <!-- Customers -->
+    <section class="card" aria-labelledby="customersTitle">
+      <div class="section-head">
+        <h2 id="customersTitle">👥 Grahak aur unka baki</h2>
+        <input id="searchInput" type="search" placeholder="Naam khojo…" aria-label="Search customers">
+      </div>
+      <ul id="customerListEl" class="customer-list"></ul>
+      <p id="emptyCustomers" class="empty" hidden>Abhi koi grahak nahi hai. Upar pehli entry likho, ya demo data se try karo.</p>
+    </section>
+
+    <!-- Detail -->
+    <section class="card" id="detailCard" aria-labelledby="detailTitle">
+      <h2 id="detailTitle">📒 Grahak ka khata</h2>
+      <div id="detailEmpty" class="empty">Baayein taraf se koi grahak chuno — uska poora khata, baki aur reminder yahan dikhega.</div>
+      <div id="detailBody" hidden>
+        <div class="detail-head">
+          <div>
+            <h3 id="dName">—</h3>
+            <p class="hint" id="dMeta">—</p>
+          </div>
+          <div class="balance-box">
+            <span class="stat-label">Baki rakam</span>
+            <span class="balance" id="dBalance">₹0</span>
+            <span id="dAge" class="age-badge">—</span>
+          </div>
+        </div>
+
+        <label class="phone-row">📱 WhatsApp number (reminder bhejne ke liye)
+          <span class="phone-inputs">
+            <input id="dPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile">
+            <button id="savePhoneBtn" class="btn btn-small" type="button">Save</button>
+          </span>
+        </label>
+
+        <div class="reminder-box">
+          <h4>💬 Payment reminder draft</h4>
+          <div class="reminder-controls">
+            <label>Tone
+              <select id="reminderTone">
+                <option value="soft">Naram (soft)</option>
+                <option value="friendly">Dostana (friendly)</option>
+                <option value="firm">Sakht (firm)</option>
+              </select>
+            </label>
+            <label>Bhasha
+              <select id="reminderLang">
+                <option value="hinglish">Hinglish</option>
+                <option value="hindi">Hindi (हिन्दी)</option>
+                <option value="english">English</option>
+              </select>
+            </label>
+          </div>
+          <textarea id="reminderText" rows="4" readonly></textarea>
+          <div class="reminder-actions">
+            <button id="copyReminderBtn" class="btn btn-small" type="button">📋 Copy karo</button>
+            <a id="whatsappBtn" class="btn btn-small btn-whatsapp" href="#" target="_blank" rel="noopener">WhatsApp par bhejo →</a>
+          </div>
+          <p class="hint">Reminder aapke review ke baad hi jayega — UdhaarSaathi khud kuch nahi bhejta.</p>
+        </div>
+
+        <h4>Khata history</h4>
+        <ul id="ledgerList" class="ledger-list"></ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Recent entries + data tools -->
+  <section class="card" aria-labelledby="recentTitle">
+    <div class="section-head">
+      <h2 id="recentTitle">🕐 Haal ki entries</h2>
+      <div class="tools">
+        <button id="exportBtn" class="btn btn-small" type="button">⬇ CSV export</button>
+        <button id="demoBtn" class="btn btn-small" type="button">🧪 Demo data bharo</button>
+        <button id="clearBtn" class="btn btn-small btn-danger" type="button">🗑 Sab saaf karo</button>
+      </div>
+    </div>
+    <ul id="recentList" class="recent-list"></ul>
+    <p class="hint">🔒 Aapka data sirf isi browser mein rehta hai (localStorage). Koi server, koi account, koi fees nahi.</p>
+  </section>
+
+  <!-- How it works -->
+  <section class="card how" aria-labelledby="howTitle">
+    <h2 id="howTitle">Kaise kaam karta hai?</h2>
+    <ol>
+      <li><strong>Likho jaise bolte ho</strong> — "Sita ne 200 diye" ya "Amit kal 350 ka atta le gaya".</li>
+      <li><strong>UdhaarSaathi samajhta hai</strong> — grahak, rakam, udhaar/payment, samaan aur tarikh khud nikaalta hai. Galti ho to save se pehle theek kar sakte ho.</li>
+      <li><strong>Baki hamesha saaf</strong> — kis ka kitna baki hai, kitna purana hai, aur ek tap mein izzat-daar reminder draft taiyaar.</li>
+    </ol>
+    <p class="hint" id="adaptionNote">Is parser ko Adaption se banaye gaye 1,000 Hinglish kirana-ledger examples par test kiya gaya: pehle 90.6% sahi, galtiyan sudharne ke baad 97.0% sahi (customer 99.4%, rakam 99.2%). Dataset aur evaluation report GitHub repo ke adaption/ folder mein hai.</p>
+  </section>
+</main>
+
+<!-- Settings modal -->
+<div id="settingsModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-card">
+    <h3 id="settingsTitle">⚙ Dukaan settings</h3>
+    <label>Dukaan ka naam
+      <input id="setShop" type="text" placeholder="e.g. Sharma Kirana Store">
+    </label>
+    <label>UPI ID (reminder mein dikhega, optional)
+      <input id="setUpi" type="text" placeholder="e.g. sharmakirana@okhdfcbank">
+    </label>
+    <div class="preview-actions">
+      <button id="saveSettingsBtn" class="btn btn-primary" type="button">Save karo</button>
+      <button id="closeSettingsBtn" class="btn btn-ghost" type="button">Band karo</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden role="status"></div>
+
+<footer class="footer">
+  <p>UdhaarSaathi · Built by Swarnnim Agnihotri for <strong>Rack It Up 2026</strong> (Local Business &amp; Commerce) · Parser tested on an Adaption-built Hinglish dataset — see the GitHub repo.</p>
+</footer>
+
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
