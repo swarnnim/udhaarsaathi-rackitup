@@ -183,8 +183,19 @@
       for (i = 0; i < knownCustomers.length; i++) {
         name = knownCustomers[i];
         if (name && hasWord(low, String(name).toLowerCase())) {
-          return { customer: capitalize(String(name).trim()), known: true };
+          return { customer: String(name).trim(), known: true };
         }
+      }
+      // First-name match: shopkeepers type "Vijay" for "Vijay Singh".
+      // Only when exactly one known customer has that first name.
+      var firstNameHits = [];
+      for (i = 0; i < knownCustomers.length; i++) {
+        name = String(knownCustomers[i] || '').trim();
+        var first = name.split(/\s+/)[0].toLowerCase();
+        if (first && first.length >= 3 && hasWord(low, first)) firstNameHits.push(name);
+      }
+      if (firstNameHits.length === 1) {
+        return { customer: firstNameHits[0], known: true };
       }
     }
     var NUMBER_WORDS = ['ek', 'do', 'teen', 'chaar', 'char', 'paanch', 'panch',

@@ -91,6 +91,11 @@
     var clean = name.trim();
     var found = state.customers.find(function (c) { return c.name.toLowerCase() === clean.toLowerCase(); });
     if (found) return found;
+    // First-name safety net: "Vijay" should not duplicate "Vijay Singh".
+    var firstHits = state.customers.filter(function (c) {
+      return c.name.split(/\s+/)[0].toLowerCase() === clean.toLowerCase();
+    });
+    if (firstHits.length === 1) return firstHits[0];
     var cust = { id: uid(), name: clean, phone: '', createdAt: Date.now() };
     state.customers.push(cust);
     return cust;
@@ -418,8 +423,21 @@
     state = { customers: [], entries: [], settings: state.settings, demo: false };
     selectedCustomerId = null; save(); renderAll(); toast('Fresh shuruaat — ab asli entries jodo.');
   });
+  var clearArmed = false, clearTimer = null;
   $('clearBtn').addEventListener('click', function () {
-    if (!confirm('Saara data saaf kar dein? Ye wapas nahi aayega. (CSV export pehle kar lo, chaho to.)')) return;
+    // Two-tap confirm (no native dialog): first tap arms, second clears.
+    if (!clearArmed) {
+      clearArmed = true;
+      $('clearBtn').textContent = '⚠ Pakka? Saara data jayega — phir dabao';
+      toast('Pakka saaf karna hai? Button phir se dabao. (CSV export pehle kar lo, chaho to.)');
+      clearTimer = setTimeout(function () {
+        clearArmed = false;
+        $('clearBtn').textContent = '🗑 Sab saaf karo';
+      }, 5000);
+      return;
+    }
+    clearTimeout(clearTimer); clearArmed = false;
+    $('clearBtn').textContent = '🗑 Sab saaf karo';
     state = { customers: [], entries: [], settings: state.settings, demo: false };
     selectedCustomerId = null; save(); renderAll(); toast('Sab saaf ho gaya.');
   });

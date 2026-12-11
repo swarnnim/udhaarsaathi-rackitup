@@ -47,7 +47,7 @@ shopkeeper: type one Hinglish line, check the parsed entry, save. Done.
 
 - Vanilla HTML/CSS/JS — zero build step, instant load on any phone.
 - `parser.js` — dependency-free Hinglish parser (browser + Node).
-- `tests/parser.test.js` — 39-case test suite (`node tests/parser.test.js`).
+- `tests/parser.test.js` — 42-case test suite (`node tests/parser.test.js`).
 - Deployed free on GitHub Pages.
 
 ## Best Use of Adaption

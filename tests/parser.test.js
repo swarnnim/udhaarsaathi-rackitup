@@ -79,6 +79,11 @@ check('Amit 500 udhaar for atta and dal', { customer: 'Amit', amount: 500, type:
 check('ramesh ko 100 aur udhaar', { customer: 'Ramesh', amount: 100, type: 'udhaar' }, ['Ramesh', 'Sita']);
 check('SITA NE 100 DIYE', { customer: 'Sita', amount: 100, type: 'payment' }, ['Ramesh', 'Sita']);
 
+// --- First-name matching against known customers ---
+check('Vijay ne 220 diye', { customer: 'Vijay Singh', amount: 220, type: 'payment' }, ['Ramesh Gupta', 'Vijay Singh']);
+check('Ramesh ko 100 udhaar', { customer: 'Ramesh Gupta', amount: 100, type: 'udhaar' }, ['Ramesh Gupta', 'Vijay Singh']);
+check('Ramesh ko 100 udhaar', { customer: 'Ramesh', amount: 100, type: 'udhaar' }, ['Ramesh Gupta', 'Ramesh Verma']);
+
 // --- Dates computed from base ---
 const p = parseEntry('Ramesh kal 100 udhaar', [], BASE);
 assert.strictEqual(p.dateISO, '2026-12-10', 'kal should map to 2026-12-10');
