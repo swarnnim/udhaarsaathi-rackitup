@@ -431,6 +431,9 @@
   });
   $('closeSettingsBtn').addEventListener('click', function () { $('settingsModal').hidden = true; });
   $('settingsModal').addEventListener('click', function (e) { if (e.target === $('settingsModal')) $('settingsModal').hidden = true; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('settingsModal').hidden) $('settingsModal').hidden = true;
+  });
   $('saveSettingsBtn').addEventListener('click', function () {
     state.settings.shopName = $('setShop').value.trim();
     state.settings.upiId = $('setUpi').value.trim();
