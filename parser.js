@@ -246,10 +246,12 @@
     if (amountMatched) cleaned = cleaned.replace(amountMatched, ' ');
     cleaned = cleaned.replace(/₹/g, ' ');
     var tokens = cleaned.split(/[^a-z0-9]+/).filter(Boolean);
-    var nameLow = customer ? customer.toLowerCase() : null;
+    // Strip every part of the (possibly expanded) customer name, so a typed
+    // first name ("Vijay" -> "Vijay Singh") never leaks into items.
+    var nameParts = customer ? customer.toLowerCase().split(/[^a-z]+/).filter(Boolean) : [];
     var keep = [];
     tokens.forEach(function (t, idx) {
-      if (t === nameLow) return;
+      if (nameParts.indexOf(t) !== -1) return;
       if (STOP_WORDS.indexOf(t) !== -1) return;
       if (UDHAAR_WORDS.indexOf(t) !== -1) return;
       if (PAYMENT_WORDS.indexOf(t) !== -1) return;
