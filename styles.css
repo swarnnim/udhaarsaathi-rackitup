@@ -15,6 +15,10 @@
   --radius: 16px;
 }
 * { box-sizing: border-box; }
+/* The hidden attribute must always win over component display rules
+   (e.g. .modal and .demo-banner set display, which would otherwise
+   override the UA's [hidden] style and trap the settings dialog open). */
+[hidden] { display: none !important; }
 body {
   margin: 0;
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;

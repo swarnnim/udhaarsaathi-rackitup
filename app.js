@@ -27,6 +27,14 @@
     });
   }
   function fmt(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+  // Customer balance: a negative balance means the customer paid in advance.
+  function fmtBal(n) {
+    if (n < 0) return '₹0';
+    return fmt(n);
+  }
+  function advanceNote(n) {
+    return n < 0 ? ' · ' + fmt(-n) + ' advance jama' : '';
+  }
   function fmtDate(iso) {
     if (!iso) return '';
     var p = iso.split('-');
@@ -120,8 +128,8 @@
       var n = customerEntries(r.c.id).length;
       return '<li class="customer-item' + (r.c.id === selectedCustomerId ? ' selected' : '') + '" data-cid="' + r.c.id + '">' +
         '<div><div class="c-name">' + esc(r.c.name) + '</div><div class="c-sub">' + n + ' entries' +
-        (r.c.phone ? ' · 📱 ' + esc(r.c.phone) : '') + '</div></div>' +
-        '<div><div class="c-balance' + (r.bal <= 0 ? ' zero' : '') + '">' + fmt(r.bal) + '</div>' + ageBadge(r.bal, r.age) + '</div></li>';
+        (r.c.phone ? ' · 📱 ' + esc(r.c.phone) : '') + advanceNote(r.bal) + '</div></div>' +
+        '<div><div class="c-balance' + (r.bal <= 0 ? ' zero' : '') + '">' + fmtBal(r.bal) + '</div>' + ageBadge(r.bal, r.age) + '</div></li>';
     }).join('');
     $('emptyCustomers').hidden = state.customers.length !== 0;
     $('customerList').innerHTML = state.customers.map(function (c) {
@@ -142,8 +150,8 @@
     var entries = customerEntries(cust.id);
     $('dName').textContent = cust.name;
     $('dMeta').textContent = entries.length + ' entries' +
-      (entries.length ? ' · pehli entry ' + fmtDate(entries[0].dateISO) : '');
-    $('dBalance').textContent = fmt(bal);
+      (entries.length ? ' · pehli entry ' + fmtDate(entries[0].dateISO) : '') + advanceNote(bal);
+    $('dBalance').textContent = fmtBal(bal);
     $('dAge').outerHTML = '<span id="dAge">' + ageBadge(bal, age) + '</span>';
     if (document.activeElement !== $('dPhone')) $('dPhone').value = cust.phone || '';
     // Ledger with running balance
@@ -163,7 +171,7 @@
               '<div class="l-sub">' + fmtDate(e.dateISO) + (e.raw ? ' · "' + esc(e.raw) + '"' : '') + '</div></div>' +
               '<div style="text-align:right"><span class="l-amount ' + e.type + '">' +
               (e.type === 'udhaar' ? '+' : '−') + fmt(e.amount) + '</span>' +
-              '<div class="l-sub">baki ' + fmt(r.run) + '</div></div>' +
+              '<div class="l-sub">baki ' + fmtBal(r.run) + advanceNote(r.run) + '</div></div>' +
               '<button class="delete-entry" data-del="' + e.id + '" title="Entry hatao" aria-label="Delete entry">🗑</button></li>';
           }).join('');
         })();
@@ -201,7 +209,7 @@
       return '<li class="customer-item" data-cid="' + r.c.id + '">' +
         '<div><div class="c-name">' + esc(r.c.name) + '</div>' +
         '<div class="c-sub">' + r.age + ' din se baki · reminder ke liye tap karo</div></div>' +
-        '<div><div class="c-balance">' + fmt(r.bal) + '</div>' + ageBadge(r.bal, r.age) + '</div></li>';
+        '<div><div class="c-balance">' + fmtBal(r.bal) + '</div>' + ageBadge(r.bal, r.age) + '</div></li>';
     }).join('');
     Array.prototype.forEach.call($('vasuliList').querySelectorAll('.customer-item'), function (el) {
       el.addEventListener('click', function () { selectCustomer(el.getAttribute('data-cid')); });
