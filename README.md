@@ -8,7 +8,11 @@ digital credit ledger: customer balances, how old each pending amount is,
 and polite, ready-to-send payment reminders. No bahi-khata (paper ledger),
 no forgotten balances, no awkward "kitna baki tha?" moments.
 
-**Live demo:** https://swarnnim.github.io/udhaarsaathi-rackitup/ *(link goes live with the first deploy; keep it open until Demo Day, 20 Dec)*
+**Live demo:** https://swarnnim.github.io/udhaarsaathi-rackitup/ (live since 11 Dec 2026; stays up through Demo Day, 20 Dec)
+
+**Demo video (2 min):** https://github.com/swarnnim/udhaarsaathi-rackitup/blob/main/demo/UdhaarSaathi-Demo.mp4
+
+**Presentation:** [`presentation/UdhaarSaathi-RackItUp2026.pdf`](presentation/UdhaarSaathi-RackItUp2026.pdf) (official Rack It Up template, 10 slides)
 
 ## Who it's for
 
