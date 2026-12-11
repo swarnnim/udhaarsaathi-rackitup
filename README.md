@@ -10,7 +10,7 @@ no forgotten balances, no awkward "kitna baki tha?" moments.
 
 **Live demo:** https://swarnnim.github.io/udhaarsaathi-rackitup/ (live since 11 Dec 2026; stays up through Demo Day, 20 Dec)
 
-**Demo video (2 min):** https://github.com/swarnnim/udhaarsaathi-rackitup/blob/main/demo/UdhaarSaathi-Demo.mp4
+**Demo video (2 min):** https://drive.google.com/file/d/1tRxlBckrbTeTilY087GwP1kiigbE6lXx/view (also in-repo: [`demo/UdhaarSaathi-Demo.mp4`](demo/UdhaarSaathi-Demo.mp4))
 
 **Presentation:** [`presentation/UdhaarSaathi-RackItUp2026.pdf`](presentation/UdhaarSaathi-RackItUp2026.pdf) (official Rack It Up template, 10 slides)
 
