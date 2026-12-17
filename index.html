@@ -159,12 +159,15 @@
       <h2 id="recentTitle">🕐 Haal ki entries</h2>
       <div class="tools">
         <button id="exportBtn" class="btn btn-small" type="button">⬇ CSV export</button>
+        <button id="backupBtn" class="btn btn-small" type="button">💾 JSON backup</button>
+        <button id="restoreBtn" class="btn btn-small" type="button">↩ Backup restore</button>
+        <input id="restoreFile" type="file" accept="application/json,.json" hidden>
         <button id="demoBtn" class="btn btn-small" type="button">🧪 Demo data bharo</button>
         <button id="clearBtn" class="btn btn-small btn-danger" type="button">🗑 Sab saaf karo</button>
       </div>
     </div>
     <ul id="recentList" class="recent-list"></ul>
-    <p class="hint">🔒 Aapka data sirf isi browser mein rehta hai (localStorage). Koi server, koi account, koi fees nahi.</p>
+    <p class="hint">🔒 Aapka data sirf isi browser mein rehta hai (localStorage). Koi server, koi account, koi fees nahi. Browser data clear hone se bachne ke liye <strong>JSON backup</strong> download karke rakho — restore bhi yahin se hota hai.</p>
   </section>
 
   <!-- How it works -->

@@ -21,6 +21,10 @@ function check(text, expected, known) {
     problems.push(`items: got "${got.items}", want contains "${expected.itemsContains}"`);
   if ('partial' in expected && got.partial !== expected.partial)
     problems.push(`partial: got ${got.partial}, want ${expected.partial}`);
+  if ('negated' in expected && got.negated !== expected.negated)
+    problems.push(`negated: got ${got.negated}, want ${expected.negated}`);
+  if ('itemsEmpty' in expected && got.items !== '')
+    problems.push(`items: got "${got.items}", want empty`);
   if (problems.length) {
     failed++;
     failures.push(`"${text}" -> ${problems.join('; ')}`);
@@ -83,6 +87,17 @@ check('SITA NE 100 DIYE', { customer: 'Sita', amount: 100, type: 'payment' }, ['
 check('Vijay ne 220 diye', { customer: 'Vijay Singh', amount: 220, type: 'payment' }, ['Ramesh Gupta', 'Vijay Singh']);
 check('Ramesh ko 100 udhaar', { customer: 'Ramesh Gupta', amount: 100, type: 'udhaar' }, ['Ramesh Gupta', 'Vijay Singh']);
 check('Ramesh ko 100 udhaar', { customer: 'Ramesh', amount: 100, type: 'udhaar' }, ['Ramesh Gupta', 'Ramesh Verma']);
+
+// --- Negation guard (semi-final fix, 17 Dec 2026): a payment that did
+// NOT happen must never be recorded as a payment ---
+check('Vijay ne 220 nahi diye', { customer: 'Vijay Singh', amount: 220, type: 'ambiguous', negated: true, itemsEmpty: true }, ['Ramesh Gupta', 'Vijay Singh']);
+check('Ramesh ne 500 nahi diye', { customer: 'Ramesh Gupta', amount: 500, type: 'ambiguous', negated: true, itemsEmpty: true }, ['Ramesh Gupta', 'Vijay Singh']);
+check('Sita ne 200 nahi diye', { customer: 'Sita', amount: 200, type: 'ambiguous', negated: true });
+check('Amit ka payment nahi aaya 300', { customer: 'Amit', amount: 300, type: 'ambiguous', negated: true });
+check('Rahul ne 700 nahi bheje', { customer: 'Rahul', amount: 700, type: 'ambiguous', negated: true });
+check('Priya ne 150 not paid', { customer: 'Priya', amount: 150, type: 'ambiguous', negated: true });
+// ...but a real payment still parses as payment:
+check('Sita ne 200 diye', { customer: 'Sita', amount: 200, type: 'payment', negated: false });
 
 // --- Dates computed from base ---
 const p = parseEntry('Ramesh kal 100 udhaar', [], BASE);

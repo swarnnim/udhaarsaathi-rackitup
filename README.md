@@ -34,7 +34,15 @@ shopkeeper: type one Hinglish line, check the parsed entry, save. Done.
   WhatsApp deep link. The shopkeeper always reviews before sending —
   the app never auto-sends.
 - **Private by design** — everything lives in the browser's localStorage.
-  No account, no server, no fees. One-tap CSV export for records.
+  No account, no server, no fees. One-tap CSV export for records, plus a
+  **JSON backup / restore** (1-tap download + restore from file) so clearing
+  browser data can no longer wipe the ledger; a failed save now shows a
+  visible error instead of a false success.
+- **Negation guard** — *"Vijay ne 220 nahi diye"* (payment did NOT happen) is
+  flagged and can never be saved as a payment; the balance is never wrongly
+  decreased. Demo data loads idempotently (loading twice no longer doubles
+  the ledger), and the 30+ day overdue total is now true FIFO remaining
+  amounts (₹2,130 on demo data, not the old ₹2,390 whole-balance figure).
 - **Demo mode** — clearly-labelled sample data to try the full flow in
   30 seconds, removable in one tap.
 
@@ -51,7 +59,14 @@ shopkeeper: type one Hinglish line, check the parsed entry, save. Done.
 
 - Vanilla HTML/CSS/JS — zero build step, instant load on any phone.
 - `parser.js` — dependency-free Hinglish parser (browser + Node).
-- `tests/parser.test.js` — 42-case test suite (`node tests/parser.test.js`).
+- `tests/parser.test.js` — 49-case test suite (`node tests/parser.test.js`),
+  including 7 negation-guard cases.
+- `tests/heldout.js` — 100 NEW unseen inputs (typos, multi-amount lines,
+  negations, similar names, partial payments, ambiguous dates, multi-item
+  lines), evaluated with the parser frozen: **core 91.0%, all fields 89.0%**
+  (customer 100%, amount 94%, type 96%, day offset 98%). Full output in
+  [`tests/heldout-report.txt`](tests/heldout-report.txt). The parser was
+  NOT tuned on this set; the 11 failures are listed in the report.
 - Deployed free on GitHub Pages.
 
 ## Best Use of Adaption
@@ -79,3 +94,21 @@ node tests/parser.test.js     # parser test suite
 All code in this repo was written during Rack It Up 2026
 (Fri 11 Dec 18:00 – Sun 13 Dec 18:00 IST); the first commit is after
 Fri 18:00 IST, as the rules require.
+
+## Semi-final refinements (17 Dec 2026, refinement window)
+
+The semi-final round allows bug fixes and new features on the same project.
+What changed since the Round 1 submission (13 Dec):
+
+1. **Negation guard** — *"nahi diye"* lines can no longer be recorded as
+   payments (parser returns `ambiguous` + `negated:true`; the app blocks
+   saving them). 7 new parser tests.
+2. **Ledger correctness** — demo-data loading is idempotent; the 30+ day
+   overdue total is true FIFO remaining amounts (demo: ₹2,390 → ₹2,130);
+   entry deletion now needs confirmation.
+3. **Data durability** — JSON backup download + restore from file; failed
+   saves show a visible error; "Demo hatao" removes demo entries only.
+4. **Honest held-out evaluation** — 100 new unseen inputs, parser frozen:
+   core **91.0%**, all fields **89.0%** (`node tests/heldout.js`).
+   The Adaption dev-set score is unchanged at **97.0% core**
+   (customer 99.4%, amount 99.2%, type 97.8%, day 99.4%; items 77.3%).

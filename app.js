@@ -7,6 +7,7 @@
   var state = load() || { customers: [], entries: [], settings: { shopName: '', upiId: '' }, demo: false };
   var selectedCustomerId = null;
   var pendingType = 'udhaar';
+  var parsedNegated = false; // set by doParse; saveEntry blocks a negated line
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -16,8 +17,15 @@
       return raw ? JSON.parse(raw) : null;
     } catch (e) { return null; }
   }
+  // Returns true on success. On failure shows a VISIBLE error — a ledger
+  // must never claim a save succeeded when persistence actually failed
+  // (semi-final fix, 17 Dec 2026).
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage full/blocked */ }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
+    catch (e) {
+      toast('⚠ Save nahi hua — browser storage full/blocked hai. Pehle JSON backup download karo, phir dobara try karo.');
+      return false;
+    }
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function todayISO() { return UdhaarParser.toISODate(0); }
@@ -62,8 +70,9 @@
       return sum + (e.type === 'udhaar' ? e.amount : -e.amount);
     }, 0);
   }
-  // FIFO: apply payments to oldest udhaar first; return age (days) of oldest unpaid udhaar.
-  function oldestUnpaidAge(cid) {
+  // FIFO: apply payments to oldest udhaar first; return the queue of
+  // still-unpaid udhaar buckets with their remaining amounts.
+  function fifoUnpaidQueue(cid) {
     var entries = customerEntries(cid);
     var queue = [];
     entries.forEach(function (e) {
@@ -77,8 +86,22 @@
         }
       }
     });
+    return queue;
+  }
+  function oldestUnpaidAge(cid) {
+    var queue = fifoUnpaidQueue(cid);
     if (!queue.length) return null;
     return Math.max(0, daysBetween(queue[0].dateISO, todayISO()));
+  }
+  // Semi-final fix (17 Dec 2026): overdue total must be the ACTUAL remaining
+  // amount in buckets aged >=30 days, not the whole customer balance when
+  // the oldest unpaid entry is >=30d. Demo data before fix: ₹2,390 shown,
+  // correct FIFO overdue is ₹2,130 (Ramesh ₹1,030 + Amit ₹1,100).
+  function overdueAmount(cid) {
+    var t = todayISO();
+    return fifoUnpaidQueue(cid).reduce(function (sum, b) {
+      return sum + (daysBetween(b.dateISO, t) >= 30 ? b.remaining : 0);
+    }, 0);
   }
   function ageBadge(balance, age) {
     if (balance <= 0) return '<span class="age-badge age-clear">Baki saaf ✓</span>';
@@ -112,8 +135,7 @@
       var bal = balanceOf(c.id);
       if (bal > 0) {
         total += bal;
-        var age = oldestUnpaidAge(c.id);
-        if (age !== null && age >= 30) old += bal;
+        old += overdueAmount(c.id);
       }
     });
     $('statTodayUdhaar').textContent = fmt(todayU);
@@ -180,10 +202,20 @@
               '<button class="delete-entry" data-del="' + e.id + '" title="Entry hatao" aria-label="Delete entry">🗑</button></li>';
           }).join('');
         })();
+    // Entry delete needs confirmation (semi-final fix, 17 Dec 2026):
+    // first tap arms the button ("Pakka?"), second tap within 5s deletes.
     Array.prototype.forEach.call($('ledgerList').querySelectorAll('[data-del]'), function (btn) {
       btn.addEventListener('click', function () {
+        if (btn.getAttribute('data-armed') !== '1') {
+          btn.setAttribute('data-armed', '1');
+          btn.textContent = 'Pakka?';
+          toast('Entry hatani hai? 🗑 phir se dabao.');
+          setTimeout(function () { btn.setAttribute('data-armed', ''); btn.textContent = '🗑'; }, 5000);
+          return;
+        }
         state.entries = state.entries.filter(function (e) { return e.id !== btn.getAttribute('data-del'); });
-        save(); renderAll(); toast('Entry hata di gayi.');
+        if (!save()) return;
+        renderAll(); toast('Entry hata di gayi.');
       });
     });
     updateReminder();
@@ -293,15 +325,21 @@
     if (!text) { toast('Pehle ek entry likho.'); return; }
     var known = state.customers.map(function (c) { return c.name; });
     var p = UdhaarParser.parseEntry(text, known);
+    parsedNegated = !!p.negated;
     $('fCustomer').value = p.customer || '';
     $('fAmount').value = p.amount || '';
     $('fItems').value = p.items || '';
     $('fDate').value = p.dateISO;
-    setPendingType(p.type);
+    // Negated line ("nahi diye" = payment did NOT happen): never default to
+    // payment. Keep the toggle on udhaar and block saving until the user
+    // re-types a real transaction.
+    if (p.negated) setPendingType('udhaar');
+    else if (p.type === 'udhaar' || p.type === 'payment') setPendingType(p.type);
     var warn = [];
+    if (p.negated) warn.push('"nahi diye" — payment hua hi nahi hai! Ye entry save mat karo; balance galat ho jayega');
     if (!p.confidence.customer) warn.push('grahak ka naam samajh nahi aaya — neeche bhar do');
     if (!p.confidence.amount) warn.push('rakam samajh nahi aayi — neeche bhar do');
-    if (p.confidence.type === 'low') warn.push('udhaar/payment pakka nahi hai — check kar lo');
+    if (p.confidence.type === 'low' && !p.negated) warn.push('udhaar/payment pakka nahi hai — check kar lo');
     var w = $('parseWarning');
     if (warn.length) { w.textContent = '⚠ ' + warn.join('; ') + '.'; w.hidden = false; }
     else w.hidden = true;
@@ -309,6 +347,12 @@
     $('parsePreview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function saveEntry() {
+    // Negation guard: a "nahi diye" line must never enter the ledger as a
+    // payment (or as anything) — it records a non-event.
+    if (parsedNegated) {
+      toast('⚠ Ye entry save nahi hogi — "nahi diye" matlab payment hua hi nahi. Sahi line likho (jaise "Sita ne 200 diye").');
+      return;
+    }
     var name = $('fCustomer').value.trim();
     var amount = parseFloat($('fAmount').value);
     var dateISO = $('fDate').value || todayISO();
@@ -320,7 +364,8 @@
       type: pendingType, items: $('fItems').value.trim(), dateISO: dateISO,
       raw: $('quickInput').value.trim(), createdAt: Date.now()
     });
-    save();
+    if (!save()) return;
+    parsedNegated = false;
     selectedCustomerId = cust.id;
     $('quickInput').value = '';
     $('parsePreview').hidden = true;
@@ -329,7 +374,14 @@
   }
 
   // ---------- Demo data (clearly labelled, one tap to remove) ----------
+  // Semi-final fix (17 Dec 2026): loading demo data twice used to DOUBLE
+  // the ledger (₹3,445 → ₹7,110). Now idempotent: if demo entries already
+  // exist, do nothing and say so.
   function loadDemo() {
+    if (state.demo || state.entries.some(function (e) { return e.demo; })) {
+      toast('Demo data pehle se bhara hai — dobara load nahi hoga.');
+      return;
+    }
     var names = [
       { name: 'Ramesh Gupta', phone: '9812345670' },
       { name: 'Sita Devi', phone: '9823456710' },
@@ -362,7 +414,7 @@
       state.entries.push({
         id: uid() + i, customerId: custs[row[0]].id, type: row[1], amount: row[2],
         items: row[3], dateISO: UdhaarParser.toISODate(row[4]), raw: '(demo)',
-        createdAt: Date.now() - (plan.length - i) * 1000
+        demo: true, createdAt: Date.now() - (plan.length - i) * 1000
       });
     });
     state.demo = true;
@@ -386,6 +438,46 @@
     document.body.appendChild(a); a.click(); a.remove();
     URL.revokeObjectURL(a.href);
     toast('CSV download ho gaya.');
+  }
+
+  // ---------- JSON backup / restore (semi-final fix, 17 Dec 2026) ----------
+  // localStorage-only data can be wiped by clearing browser data. A 1-tap
+  // JSON backup + restore is the safety net (CSV export stays for reports).
+  function downloadJSON() {
+    var payload = { app: 'UdhaarSaathi', version: 1, exported: new Date().toISOString(), state: state };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'udhaarsaathi-backup-' + todayISO() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(a.href);
+    toast('JSON backup download ho gaya — ise safe jagah rakho.');
+  }
+  function restoreJSON(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        var s = data && data.state ? data.state : data;
+        if (!s || !Array.isArray(s.customers) || !Array.isArray(s.entries)) {
+          toast('⚠ Ye valid UdhaarSaathi backup nahi hai.');
+          return;
+        }
+        state = {
+          customers: s.customers, entries: s.entries,
+          settings: s.settings || { shopName: '', upiId: '' },
+          demo: !!s.demo
+        };
+        selectedCustomerId = null;
+        if (!save()) return;
+        renderAll();
+        toast('✓ Backup restore ho gaya — ' + state.customers.length + ' grahak, ' + state.entries.length + ' entries.');
+      } catch (e) {
+        toast('⚠ Backup file padh nahi paya — file kharab ya galat format hai.');
+      }
+    };
+    reader.onerror = function () { toast('⚠ Backup file padh nahi paya.'); };
+    reader.readAsText(file);
   }
 
   // ---------- Wire up ----------
@@ -419,9 +511,17 @@
     cust.phone = phone; save(); renderAll(); toast('Number save ho gaya.');
   });
   $('demoBtn').addEventListener('click', loadDemo);
+  // "Demo hatao" removes ONLY demo entries (and demo-only customers) —
+  // real entries are never wiped by this button (semi-final fix, 17 Dec 2026).
   $('clearDemoBtn').addEventListener('click', function () {
-    state = { customers: [], entries: [], settings: state.settings, demo: false };
-    selectedCustomerId = null; save(); renderAll(); toast('Fresh shuruaat — ab asli entries jodo.');
+    var removed = state.entries.filter(function (e) { return e.demo; }).length;
+    state.entries = state.entries.filter(function (e) { return !e.demo; });
+    state.customers = state.customers.filter(function (c) {
+      return state.entries.some(function (e) { return e.customerId === c.id; });
+    });
+    state.demo = false;
+    selectedCustomerId = null; save(); renderAll();
+    toast(removed ? removed + ' demo entries hata di — asli khata surakshit hai.' : 'Koi demo data nahi tha.');
   });
   var clearArmed = false, clearTimer = null;
   $('clearBtn').addEventListener('click', function () {
@@ -442,6 +542,12 @@
     selectedCustomerId = null; save(); renderAll(); toast('Sab saaf ho gaya.');
   });
   $('exportBtn').addEventListener('click', exportCSV);
+  $('backupBtn').addEventListener('click', downloadJSON);
+  $('restoreBtn').addEventListener('click', function () { $('restoreFile').click(); });
+  $('restoreFile').addEventListener('change', function () {
+    if (this.files && this.files[0]) restoreJSON(this.files[0]);
+    this.value = '';
+  });
   $('settingsBtn').addEventListener('click', function () {
     $('setShop').value = state.settings.shopName || '';
     $('setUpi').value = state.settings.upiId || '';

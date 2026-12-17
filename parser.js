@@ -50,7 +50,7 @@
     'account', 'daal', 'daalo', 'hua', 'hue', 'hui', 'kam', 'ho', 'agle',
     'mahine', 'abhi', 'aakar', 'bola', 'paisa', 'chahiye', 'counter', 'gin',
     'madam', 'sir', 'didi', 'bhaiya', 'bhai', 'babu', 'dada', 'chacha',
-    'mama', 'tauji', 'beta', 'beti', 'ji', 'uncle', 'aunty', 'hisaab',
+    'mama', 'tauji', 'beta', 'beti', 'ji', 'uncle', 'aunty', 'hisaab', 'nahi',
     'hisab', 'purana', 'purani', 'wapas', 'mil', 'pe', 'ghalti', 'regular',
     'double', 'charge', 'settle', 'karne', 'liye', 'grocery', 'bill'
   ];
@@ -134,7 +134,31 @@
     return { amount: null, matched: null };
   }
 
+  // Negation guard (semi-final fix, 17 Dec 2026): "Vijay ne 220 nahi diye"
+  // means NO payment happened. It must never be classified as a payment
+  // (that would wrongly decrease the customer's balance). Return
+  // type 'ambiguous' + negated:true; the app blocks saving it.
+  // DELIBERATELY NARROW: a bare "nahi" anywhere in the line is NOT enough —
+  // "full settlement nahi hai" (payment DID happen) and "order nahi hua"
+  // must not trip it. Only a negation directly attached to the payment
+  // verb ("ne … nahi diye") or to the money itself ("payment nahi aaya")
+  // counts. Verified: this keeps the Adaption dev-set score at 97.0% core
+  // (a broad "nahi anywhere" rule dropped it to 96.4% on 8 rows).
+  function isNegated(low) {
+    // Direct: "<name> ne <amount> nahi diye/diya/bheje/chukaya/kiya" / "not paid"
+    if (/\bne\s+(?:[^\s,]+\s+){0,3}?nahi\s+(diye|diya|di|bheje|bheja|chukaya|chukaye|kiya|kiye)\b/.test(low)) return true;
+    if (/\bne\s+(?:[^\s,]+\s+){0,3}?not\s+paid\b/.test(low)) return true;
+    // Indirect: "payment/paisa nahi aaya/mila" — but NOT when the line also
+    // says udhaar ("becha udhar pe", "udhaar likh lo"): then it IS an udhaar.
+    if (/\b(paisa|paise|payment)\s+nahi\s+(mila|mile|aaya|aaye)\b/.test(low) &&
+        !containsPhrase(low, UDHAAR_WORDS)) return true;
+    return false;
+  }
+
   function findType(low) {
+    if (isNegated(low)) {
+      return { type: 'ambiguous', strength: 'low', negated: true };
+    }
     var paymentHit = containsPhrase(low, PAYMENT_WORDS);
     var udhaarHit = containsPhrase(low, UDHAAR_WORDS);
     // "payment pending / payment agle mahine" = payment NOT made yet -> udhaar.
@@ -294,6 +318,7 @@
       customerKnown: cust.known,
       amount: amt.amount,
       type: typ.type,
+      negated: !!typ.negated,
       items: items,
       dayOffset: dayOffset,
       dateISO: toISODate(dayOffset, baseDate),

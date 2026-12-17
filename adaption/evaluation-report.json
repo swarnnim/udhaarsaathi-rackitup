@@ -1,6 +1,6 @@
 {
   "dataset": "kirana_hinglish_ledger.json",
-  "evaluatedAt": "2026-12-11T13:32:05.926Z",
+  "evaluatedAt": "2026-12-17T04:31:25.056Z",
   "rowsEvaluated": 1000,
   "rowsSkipped": 0,
   "accuracy": {
@@ -178,7 +178,7 @@
         "customer": "Deepak",
         "amount": 1100,
         "type": "payment",
-        "items": "saman becha tak nahi aaya",
+        "items": "saman becha tak aaya",
         "dayOffset": -2
       }
     },
@@ -399,7 +399,7 @@
         "customer": "Rahul",
         "amount": 675,
         "type": "payment",
-        "items": "saman tak nahi bas",
+        "items": "saman tak bas",
         "dayOffset": -2
       }
     },

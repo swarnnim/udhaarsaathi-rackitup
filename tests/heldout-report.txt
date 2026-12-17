@@ -1,0 +1,20 @@
+Held-out evaluation (n=100, parser FROZEN — not tuned on this set)
+  customer:   100/100 = 100.0%
+  amount:     94/100 = 94.0%
+  type:       96/100 = 96.0%
+  dayOffset:  98/100 = 98.0%
+  core (cust+amount+type): 91/100 = 91.0%
+  all fields: 89/100 = 89.0%
+
+Failures (11):
+  ✗ "Sita ne 200 dye" -> type: got udhaar, want payment
+  ✗ "Priya ne 150 jma kiye" -> type: got udhaar, want payment
+  ✗ "Sita ne 300 diye, 100 kal diye the" -> dayOffset: got -1, want 0
+  ✗ "Amit 1500 ka samaan, 500 cash diya, 1000 udhaar" -> amount: got 1500, want 1000; type: got payment, want udhaar
+  ✗ "Sunita 450 ka atta, 50 ka namak, total 500 udhaar" -> amount: got 450, want 500
+  ✗ "Geeta ne 600 jama kiye, 200 kal jama kiye the" -> dayOffset: got -1, want 0
+  ✗ "Arjun ko 300 udhaar, 100 ka biscuit bhi" -> amount: got 100, want 300
+  ✗ "Vijay ne 200 me se 100 diye" -> amount: got 200, want 100
+  ✗ "Ramesh ne 1000 me se 600 jama kiye" -> amount: got 1000, want 600
+  ✗ "Sunita ne aadhi rakam di 175" -> type: got udhaar, want payment
+  ✗ "Geeta ne 800 me se aadha diya 400" -> amount: got 800, want 400
